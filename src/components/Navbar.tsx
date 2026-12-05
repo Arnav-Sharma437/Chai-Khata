@@ -75,6 +75,7 @@ export function Navbar({ userName, role }: NavbarProps) {
                       <Link
                         key={link.href}
                         href={link.href}
+                        prefetch={true}
                         className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                           active
                             ? "bg-slate-900 text-white"
@@ -130,6 +131,7 @@ export function Navbar({ userName, role }: NavbarProps) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={true}
                   className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
                     active
                       ? "text-slate-900"

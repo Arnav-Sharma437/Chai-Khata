@@ -7,7 +7,6 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // If env vars are not configured yet (e.g., during initial deploy), allow public routes
   if (!url || !anonKey) {
     return supabaseResponse;
   }
@@ -29,14 +28,15 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const pathname = request.nextUrl.pathname;
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isProtected =
     pathname.startsWith("/shopkeeper") || pathname.startsWith("/customer");
+
+  // Refresh session cookie
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user && isProtected) {
     const loginUrl = request.nextUrl.clone();
@@ -44,31 +44,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && (isAuthPage || isProtected)) {
+  // Only query profile role on auth pages to redirect signed-in users;
+  // protected layouts already enforce role checks via requireRole().
+  if (user && isAuthPage) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
-    const role = profile?.role ?? "customer";
-    const targetDashboard = role === "shopkeeper" ? "/shopkeeper" : "/customer";
-
-    if (isAuthPage) {
+    if (profile) {
       const dashUrl = request.nextUrl.clone();
-      dashUrl.pathname = targetDashboard;
-      return NextResponse.redirect(dashUrl);
-    }
-
-    if (pathname.startsWith("/shopkeeper") && role !== "shopkeeper") {
-      const dashUrl = request.nextUrl.clone();
-      dashUrl.pathname = "/customer";
-      return NextResponse.redirect(dashUrl);
-    }
-
-    if (pathname.startsWith("/customer") && role !== "customer") {
-      const dashUrl = request.nextUrl.clone();
-      dashUrl.pathname = "/shopkeeper";
+      dashUrl.pathname =
+        profile.role === "shopkeeper" ? "/shopkeeper" : "/customer";
       return NextResponse.redirect(dashUrl);
     }
   }
