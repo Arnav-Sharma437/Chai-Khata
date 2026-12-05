@@ -42,15 +42,25 @@ export default function LoginPage() {
           .eq("id", data.user.id)
           .maybeSingle();
 
-        if (profileError || !profile) {
-          await supabase.auth.signOut();
-          setError(
-            "Profile not found. Make sure you ran supabase/migrations/001_initial_schema.sql in Supabase SQL Editor before signing up."
+        let role = profile?.role;
+
+        if (!role) {
+          const { data: ensuredRole, error: ensureErr } = await supabase.rpc(
+            "ensure_profile"
           );
-          return;
+          if (ensureErr || !ensuredRole) {
+            await supabase.auth.signOut();
+            setError(
+              profileError?.message ||
+                ensureErr?.message ||
+                "Profile not found. Make sure you ran supabase/migrations/001_initial_schema.sql and 002_ensure_profile.sql in Supabase SQL Editor."
+            );
+            return;
+          }
+          role = ensuredRole as string;
         }
 
-        const target = profile.role === "shopkeeper" ? "/shopkeeper" : "/customer";
+        const target = role === "shopkeeper" ? "/shopkeeper" : "/customer";
         router.push(target);
         router.refresh();
       }
