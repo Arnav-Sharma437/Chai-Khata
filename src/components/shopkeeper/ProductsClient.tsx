@@ -185,79 +185,140 @@ export function ProductsClient({ initialProducts }: ProductsClientProps) {
             menu items.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Product Name</th>
-                  <th className="py-3 px-4">Price</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {products.map((p) => (
-                  <tr
-                    key={p.id}
-                    className={`hover:bg-slate-50/60 ${
-                      !p.is_active ? "opacity-60" : ""
-                    }`}
-                  >
-                    <td className="py-3.5 px-4 font-semibold text-slate-900">
-                      {p.name}
-                    </td>
-                    <td className="py-3.5 px-4 font-medium text-slate-800">
-                      {formatINR(p.price)}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {p.is_active ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <Check className="h-3 w-3" />
-                          Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {products.map((p) => (
+                <div
+                  key={p.id}
+                  className={`p-4 flex items-center justify-between gap-3 ${
+                    !p.is_active ? "opacity-60" : ""
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-900 truncate">
+                        {p.name}
+                      </span>
+                      {!p.is_active && (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
                           Inactive
                         </span>
                       )}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          onClick={() => toggleActive(p)}
-                          disabled={busyId === p.id}
-                          title={p.is_active ? "Deactivate" : "Activate"}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-                        >
-                          <Power className="h-3.5 w-3.5" />
-                          {p.is_active ? "Deactivate" : "Activate"}
-                        </button>
-                        <button
-                          onClick={() => openEditModal(p)}
-                          title="Edit product"
-                          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(p)}
-                          disabled={busyId === p.id}
-                          title="Delete product"
-                          className="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          {busyId === p.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                    </td>
+                    </div>
+                    <p className="text-sm font-medium text-slate-600 mt-0.5">
+                      {formatINR(p.price)}
+                    </p>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => toggleActive(p)}
+                      disabled={busyId === p.id}
+                      title={p.is_active ? "Deactivate" : "Activate"}
+                      className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      <Power className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => openEditModal(p)}
+                      title="Edit product"
+                      className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(p)}
+                      disabled={busyId === p.id}
+                      title="Delete product"
+                      className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      {busyId === p.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th className="py-3 px-4">Product Name</th>
+                    <th className="py-3 px-4">Price</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {products.map((p) => (
+                    <tr
+                      key={p.id}
+                      className={`hover:bg-slate-50/60 ${
+                        !p.is_active ? "opacity-60" : ""
+                      }`}
+                    >
+                      <td className="py-3.5 px-4 font-semibold text-slate-900">
+                        {p.name}
+                      </td>
+                      <td className="py-3.5 px-4 font-medium text-slate-800">
+                        {formatINR(p.price)}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {p.is_active ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <Check className="h-3 w-3" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => toggleActive(p)}
+                            disabled={busyId === p.id}
+                            title={p.is_active ? "Deactivate" : "Activate"}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                          >
+                            <Power className="h-3.5 w-3.5" />
+                            {p.is_active ? "Deactivate" : "Activate"}
+                          </button>
+                          <button
+                            onClick={() => openEditModal(p)}
+                            title="Edit product"
+                            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(p)}
+                            disabled={busyId === p.id}
+                            title="Delete product"
+                            className="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            {busyId === p.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

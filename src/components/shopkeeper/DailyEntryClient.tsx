@@ -439,6 +439,27 @@ export function DailyEntryClient({
             </button>
           </div>
         </div>
+
+        {/* Sticky Mobile Quick-Submit Bar */}
+        {cart.length > 0 && (
+          <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
+            <div>
+              <p className="text-xs text-slate-300">
+                {cart.reduce((s, i) => s + i.quantity, 0)} items •{" "}
+                {selectedCustomer ? selectedCustomer.name : "Select customer"}
+              </p>
+              <p className="text-base font-bold">{formatINR(todaysBill)}</p>
+            </div>
+            <button
+              type="submit"
+              disabled={saving || !customerId}
+              className="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-sm font-semibold hover:bg-amber-400 disabled:opacity-50 flex items-center gap-1.5 shrink-0"
+            >
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving ? "Saving..." : "Add to Khata"}
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

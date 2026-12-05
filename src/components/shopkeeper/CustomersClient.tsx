@@ -199,85 +199,160 @@ export function CustomersClient({ initialCustomers }: CustomersClientProps) {
               : "No customers match your search."}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Customer</th>
-                  <th className="py-3 px-4">Purchases</th>
-                  <th className="py-3 px-4">Paid</th>
-                  <th className="py-3 px-4">Balance</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filtered.map((c) => {
-                  const bal = Number(c.outstanding_balance || 0);
-                  return (
-                    <tr key={c.customer_id} className="hover:bg-slate-50/60">
-                      <td className="py-3.5 px-4">
-                        <Link
-                          href={`/shopkeeper/customers/${c.customer_id}`}
-                          className="font-semibold text-slate-900 hover:underline block"
-                        >
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filtered.map((c) => {
+                const bal = Number(c.outstanding_balance || 0);
+                return (
+                  <div key={c.customer_id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <Link
+                        href={`/shopkeeper/customers/${c.customer_id}`}
+                        className="min-w-0 flex-1"
+                      >
+                        <p className="font-semibold text-slate-900 truncate">
                           {c.name}
-                        </Link>
+                        </p>
                         <span className="inline-flex items-center gap-1 text-xs text-slate-500 mt-0.5">
                           <Phone className="h-3 w-3" />
                           {c.mobile}
                         </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-700">
-                        {formatINR(c.total_purchases)}
-                      </td>
-                      <td className="py-3.5 px-4 text-emerald-700 font-medium">
-                        {formatINR(c.total_payments)}
-                      </td>
-                      <td className="py-3.5 px-4">
+                      </Link>
+                      <div className="text-right shrink-0">
+                        <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
+                          Balance
+                        </span>
                         <span
-                          className={`font-semibold ${
+                          className={`text-base font-bold ${
                             bal > 0 ? "text-red-600" : "text-emerald-600"
                           }`}
                         >
                           {formatINR(bal)}
                         </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+                      <span>
+                        Bought: <strong className="text-slate-700">{formatINR(c.total_purchases)}</strong> • Paid:{" "}
+                        <strong className="text-emerald-700">{formatINR(c.total_payments)}</strong>
+                      </span>
+                      <div className="inline-flex items-center gap-1">
+                        <Link
+                          href={`/shopkeeper/customers/${c.customer_id}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-slate-900 text-white text-xs font-medium"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          Khata
+                        </Link>
+                        <button
+                          onClick={() => openEditModal(c)}
+                          title="Edit customer"
+                          className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(c)}
+                          disabled={deletingId === c.customer_id}
+                          title="Delete customer"
+                          className="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          {deletingId === c.customer_id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th className="py-3 px-4">Customer</th>
+                    <th className="py-3 px-4">Purchases</th>
+                    <th className="py-3 px-4">Paid</th>
+                    <th className="py-3 px-4">Balance</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {filtered.map((c) => {
+                    const bal = Number(c.outstanding_balance || 0);
+                    return (
+                      <tr key={c.customer_id} className="hover:bg-slate-50/60">
+                        <td className="py-3.5 px-4">
                           <Link
                             href={`/shopkeeper/customers/${c.customer_id}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium transition-colors"
+                            className="font-semibold text-slate-900 hover:underline block"
                           >
-                            <BookOpen className="h-3.5 w-3.5" />
-                            Khata
+                            {c.name}
                           </Link>
-                          <button
-                            onClick={() => openEditModal(c)}
-                            title="Edit customer"
-                            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+                            <Phone className="h-3 w-3" />
+                            {c.mobile}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-700">
+                          {formatINR(c.total_purchases)}
+                        </td>
+                        <td className="py-3.5 px-4 text-emerald-700 font-medium">
+                          {formatINR(c.total_payments)}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`font-semibold ${
+                              bal > 0 ? "text-red-600" : "text-emerald-600"
+                            }`}
                           >
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(c)}
-                            disabled={deletingId === c.customer_id}
-                            title="Delete customer"
-                            className="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
-                          >
-                            {deletingId === c.customer_id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            {formatINR(bal)}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Link
+                              href={`/shopkeeper/customers/${c.customer_id}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium transition-colors"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" />
+                              Khata
+                            </Link>
+                            <button
+                              onClick={() => openEditModal(c)}
+                              title="Edit customer"
+                              className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(c)}
+                              disabled={deletingId === c.customer_id}
+                              title="Delete customer"
+                              className="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                            >
+                              {deletingId === c.customer_id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

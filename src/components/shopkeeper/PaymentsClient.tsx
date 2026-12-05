@@ -284,61 +284,107 @@ export function PaymentsClient({
               No payments recorded yet.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    <th className="py-3 px-4">Customer</th>
-                    <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Mode</th>
-                    <th className="py-3 px-4">Amount</th>
-                    <th className="py-3 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/60">
-                      <td className="py-3.5 px-4">
-                        <Link
-                          href={`/shopkeeper/customers/${p.customer_id}`}
-                          className="font-medium text-slate-900 hover:underline"
-                        >
-                          {p.customers?.name ?? "Customer"}
-                        </Link>
-                        {p.note && (
-                          <p className="text-xs text-slate-500 mt-0.5">{p.note}</p>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600">
-                        {formatDate(p.payment_date)}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-medium uppercase">
+            <>
+              {/* Mobile Card View */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {payments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        href={`/shopkeeper/customers/${p.customer_id}`}
+                        className="font-medium text-slate-900 hover:underline truncate block"
+                      >
+                        {p.customers?.name ?? "Customer"}
+                      </Link>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {formatDate(p.payment_date)} •{" "}
+                        <span className="uppercase font-medium">
                           {p.payment_mode}
                         </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-emerald-700">
+                        {p.note ? ` • ${p.note}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-semibold text-emerald-700">
                         {formatINR(p.amount)}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => handleDelete(p)}
-                          disabled={deletingId === p.id}
-                          title="Delete payment"
-                          className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          {deletingId === p.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
-                        </button>
-                      </td>
+                      </span>
+                      <button
+                        onClick={() => handleDelete(p)}
+                        disabled={deletingId === p.id}
+                        title="Delete payment"
+                        className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {deletingId === p.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                      <th className="py-3 px-4">Customer</th>
+                      <th className="py-3 px-4">Date</th>
+                      <th className="py-3 px-4">Mode</th>
+                      <th className="py-3 px-4">Amount</th>
+                      <th className="py-3 px-4 text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {payments.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-50/60">
+                        <td className="py-3.5 px-4">
+                          <Link
+                            href={`/shopkeeper/customers/${p.customer_id}`}
+                            className="font-medium text-slate-900 hover:underline"
+                          >
+                            {p.customers?.name ?? "Customer"}
+                          </Link>
+                          {p.note && (
+                            <p className="text-xs text-slate-500 mt-0.5">{p.note}</p>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-600">
+                          {formatDate(p.payment_date)}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-medium uppercase">
+                            {p.payment_mode}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-emerald-700">
+                          {formatINR(p.amount)}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => handleDelete(p)}
+                            disabled={deletingId === p.id}
+                            title="Delete payment"
+                            className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            {deletingId === p.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>
