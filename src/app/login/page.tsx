@@ -36,13 +36,21 @@ export default function LoginPage() {
       }
 
       if (data.user) {
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("role")
           .eq("id", data.user.id)
-          .single();
+          .maybeSingle();
 
-        const target = profile?.role === "shopkeeper" ? "/shopkeeper" : "/customer";
+        if (profileError || !profile) {
+          await supabase.auth.signOut();
+          setError(
+            "Profile not found. Make sure you ran supabase/migrations/001_initial_schema.sql in Supabase SQL Editor before signing up."
+          );
+          return;
+        }
+
+        const target = profile.role === "shopkeeper" ? "/shopkeeper" : "/customer";
         router.push(target);
         router.refresh();
       }
